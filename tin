@@ -1,0 +1,144 @@
+index.html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Đề thi Tin học 11 – HK I (Chuẩn THPT)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+:root{--main:#0d47a1;--ok:#2ecc71;--bad:#e74c3c}
+body{margin:0;font-family:Segoe UI,Arial;background:#eef2f7}
+header{background:var(--main);color:#fff;padding:16px;text-align:center}
+.timer{font-size:18px;font-weight:bold}
+.container{max-width:900px;margin:auto;padding:12px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.question p{font-weight:600}
+label{display:block;padding:6px 0;cursor:pointer}
+.correct{color:var(--ok);font-weight:bold}
+.wrong{color:var(--bad);font-weight:bold}
+button{width:100%;padding:14px;border:none;border-radius:30px;background:var(--main);color:#fff;font-size:18px;margin-top:10px}
+.section-title{font-weight:bold;font-size:18px;color:#0d47a1;margin:12px 0}
+@media(max-width:600px){h1{font-size:20px}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🏫 ĐỀ KIỂM TRA TIN HỌC 11 – HỌC KỲ I</h1>
+<div class="timer">⏱️ Thời gian còn lại: <span id="time">45:00</span></div>
+</header>
+
+<div class="container">
+<form id="quiz"></form>
+<button onclick="submitQuiz()">🚀 NỘP BÀI</button>
+<button onclick="location.reload()">🔄 LÀM LẠI BÀI</button>
+<div id="result" class="card" style="display:none"></div>
+</div>
+
+<script>
+/* ================= NGÂN HÀNG CÂU HỎI ================= */
+const mcq=[
+{q:"CPU có chức năng gì?",a:["Xử lí dữ liệu","Lưu trữ","Nhập dữ liệu","Xuất dữ liệu"],c:0},
+{q:"Thiết bị nào là bộ nhớ ngoài?",a:["Ổ cứng","RAM","Cache","Thanh ghi"],c:0},
+{q:"Hệ điều hành dùng để làm gì?",a:["Quản lí tài nguyên","Soạn thảo","Chơi game","Vẽ hình"],c:0},
+{q:"Windows thuộc loại phần mềm nào?",a:["Hệ điều hành","Ứng dụng","Phần cứng","Firmware"],c:0},
+{q:"SQL được dùng để làm gì?",a:["Truy vấn CSDL","Vẽ hình","Soạn thảo","Nghe nhạc"],c:0},
+{q:"Internet là gì?",a:["Mạng toàn cầu","Mạng cục bộ","Thiết bị","Phần mềm"],c:0},
+{q:"Phần mềm nguồn mở có đặc điểm nào?",a:["Được sửa mã","Không miễn phí","Không chia sẻ","Chỉ dùng offline"],c:0},
+{q:"Bộ nhớ RAM có đặc điểm gì?",a:["Mất dữ liệu khi tắt máy","Lưu trữ lâu dài","Chỉ đọc","Không truy cập"],c:0},
+{q:"Thiết bị nhập là gì?",a:["Bàn phím","Màn hình","Loa","Máy in"],c:0},
+{q:"CSDL là viết tắt của?",a:["Cơ sở dữ liệu","Chương trình","Phần cứng","Mạng"],c:0}
+];
+
+const tf=[
+{q:"RAM sẽ mất dữ liệu khi tắt máy.",c:0,exp:"RAM là bộ nhớ tạm."},
+{q:"CPU là bộ phận xử lí trung tâm.",c:0,exp:"CPU thực hiện xử lí."},
+{q:"Windows là phần mềm nguồn mở.",c:1,exp:"Windows không phải nguồn mở."},
+{q:"Internet luôn an toàn tuyệt đối.",c:1,exp:"Internet tiềm ẩn rủi ro."},
+{q:"Hệ điều hành là phần mềm hệ thống.",c:0,exp:"HĐH quản lí hệ thống."}
+];
+
+while(mcq.length<20){mcq.push({...mcq[mcq.length%10]})}
+while(tf.length<20){tf.push({...tf[tf.length%5]})}
+
+function shuffle(a){
+ for(let i=a.length-1;i>0;i--){
+  let j=Math.floor(Math.random()*(i+1))
+  ;[a[i],a[j]]=[a[j],a[i]]
+ }
+ return a
+}
+
+const questions=[...shuffle(mcq).slice(0,20),...shuffle(tf).slice(0,20)]
+
+const form=document.getElementById("quiz")
+form.innerHTML='<div class="section-title">PHẦN I. TRẮC NGHIỆM (20 câu)</div>'
+
+questions.forEach((x,i)=>{
+ let d=document.createElement("div")
+ d.className="card question"
+ d.dataset.correct=x.c
+ if(x.exp) d.dataset.exp=x.exp
+ d.innerHTML=`<p>Câu ${i+1}. ${x.q}</p>`+
+ (x.a?x.a.map((t,j)=>`
+  <label><input type="radio" name="q${i}" value="${j}"> ${t}</label>
+ `).join(""):`
+  <label><input type="radio" name="q${i}" value="0"> Đúng</label>
+  <label><input type="radio" name="q${i}" value="1"> Sai</label>
+ `)
+ form.appendChild(d)
+})
+
+/* ================= ĐỒNG HỒ ================= */
+let time=2700
+setInterval(()=>{
+ let m=Math.floor(time/60),s=time%60
+ document.getElementById("time").textContent=
+ `${m}:${s.toString().padStart(2,'0')}`
+ if(time--<=0) submitQuiz()
+},1000)
+
+/* ================= NỘP BÀI + NHẬN XÉT ================= */
+function submitQuiz(){
+ let score=0
+
+ document.querySelectorAll('.question').forEach(q=>{
+  let ch=q.querySelector('input:checked')
+  let c=q.dataset.correct
+  q.querySelectorAll('input').forEach(i=>{
+   if(i.value==c) i.parentElement.classList.add('correct')
+   if(ch && i==ch && i.value!=c) i.parentElement.classList.add('wrong')
+   i.disabled=true
+  })
+  if(ch && ch.value==c) score++
+  if(q.dataset.exp)
+   q.innerHTML+=`<div>📌 Nhận xét: ${q.dataset.exp}</div>`
+ })
+
+ let diem=(score/40*10).toFixed(1)
+
+ /* ====== NHẬN XÉT ĐIỂM THI (ĐÃ THÊM) ====== */
+let comment =
+ score < 12
+ ? "🚨 KẾT QUẢ CHƯA ĐẠT ❗<br>📌 Học nguuu vậy trời lo học lại đi."
+ : score < 20
+ ? "📘 MỨC TRUNG BÌNH ⚠️<br>👉 Còn hơi nguuuu, không thấy mình tệ à. Lo mà học thêm đi."
+ : score < 28
+ ? "👍 KHÁ TỐT 👏<br>💡 Bạn hiểu bài, chỉ cần cẩn thận hơn và rèn luyện thêm dạng vận dụng."
+ : score < 36
+ ? "🌟 RẤT TỐT 💪<br>🔥 Kiến thức vững, kỹ năng làm bài ổn định – chỉ còn vài lỗi nhỏ."
+ : "🏆 XUẤT SẮC 🎉🎉<b🚀 Bạn làm bài cực kỳ ấn tượng – sẵn sàng cho bài kiểm tra chính thức!";
+ let r=document.getElementById('result')
+ r.style.display='block'
+ r.innerHTML=`
+  <h3>📊 KẾT QUẢ BÀI THI</h3>
+  <b>Số câu đúng:</b> ${score}/40<br>
+  <b>Điểm:</b> ${diem}/10
+  <hr>
+  <div style="font-size:17px;line-height:1.6">${comment}</div>
+ `
+}
+</script>
+
+</body>
+</html>
